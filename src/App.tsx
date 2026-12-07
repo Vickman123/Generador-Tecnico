@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FileText, Layers } from 'lucide-react';
+import { CatalogModal } from '@/components/CatalogModal';
 import { ConceptEditor } from '@/components/ConceptEditor';
 import { ExportModal, type ExportSheetData } from '@/components/ExportModal';
 import { GeneralForm } from '@/components/GeneralForm';
@@ -7,6 +8,7 @@ import { LibraryDrawer } from '@/components/LibraryDrawer';
 import { MobileBottomBar } from '@/components/MobileBottomBar';
 import { PreviewPane } from '@/components/PreviewPane';
 import { TopBar } from '@/components/TopBar';
+import { WelcomeScreen } from '@/components/WelcomeScreen';
 import { ToastBanner, type ToastState } from '@/components/ui/ToastBanner';
 import { DEFAULT_GENERAL, EXAMPLES_MAP, GROUPS, TEMPLATES } from '@/data/catalog';
 import { cn } from '@/lib/cn';
@@ -43,6 +45,8 @@ import type {
 
 export function App() {
   const initial = useMemo(() => loadInitialState(), []);
+  const [screen, setScreen] = useState<'welcome' | 'editor'>('welcome');
+  const [welcomeCatalogOpen, setWelcomeCatalogOpen] = useState(false);
   const [state, setState] = useState<DocumentState>(initial.state);
   const [theme, setTheme] = useState<ThemeMode>(() => loadInitialTheme());
   const [editorTab, setEditorTab] = useState<EditorTab>('general');
@@ -97,18 +101,22 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [state]);
 
-  // Ctrl+K / Cmd+K shortcut to open Catalog Drawer
+  // Ctrl+K / Cmd+K shortcut to open Catalog Drawer (or Catalog Modal on welcome screen)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setLibraryTab('catalog');
-        setLibraryOpen((open) => !open);
+        if (screen === 'welcome') {
+          setWelcomeCatalogOpen((open) => !open);
+        } else {
+          setLibraryTab('catalog');
+          setLibraryOpen((open) => !open);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [screen]);
 
   // Cleanup export blob URL on unmount
   useEffect(() => {
@@ -569,9 +577,45 @@ export function App() {
     });
   }, [state, showToast]);
 
+  const handleUseTemplateFromWelcome = useCallback(
+    (template: TemplateDef) => {
+      const next = createConceptFromTemplate(template.id);
+      next.name = template.label;
+      setState((prev) => ({
+        ...prev,
+        concepts: [...prev.concepts, next],
+      }));
+      setWelcomeCatalogOpen(false);
+      setScreen('editor');
+      setEditorTab('concepts');
+      setMobileTab('concepts');
+      setFocusConceptId(next.id);
+      showToast(`Equipo agregado: ${template.label}`);
+    },
+    [showToast]
+  );
+
   const handlePrint = useCallback(() => {
     window.print();
   }, []);
+
+  if (screen === 'welcome') {
+    return (
+      <>
+        <WelcomeScreen
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          onCreateDocument={() => setScreen('editor')}
+          onOpenCatalog={() => setWelcomeCatalogOpen(true)}
+        />
+        <CatalogModal
+          open={welcomeCatalogOpen}
+          onClose={() => setWelcomeCatalogOpen(false)}
+          onUseTemplate={handleUseTemplateFromWelcome}
+        />
+      </>
+    );
+  }
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -580,6 +624,7 @@ export function App() {
         theme={theme}
         savedLabel={savedLabel}
         activeExampleLabel={activeExampleLabel}
+        onGoHome={() => setScreen('welcome')}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         onOpenLibrary={handleOpenLibrary}
         onNewDocument={handleNewDocument}

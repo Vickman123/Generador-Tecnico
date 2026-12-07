@@ -9,6 +9,7 @@ import {
   FileJson,
   FilePlus2,
   FileText,
+  Home,
   LayoutGrid,
   Moon,
   Printer,
@@ -23,6 +24,7 @@ interface TopBarProps {
   theme: ThemeMode;
   savedLabel: string;
   activeExampleLabel?: string | null;
+  onGoHome: () => void;
   onToggleTheme: () => void;
   onOpenLibrary: (tab: 'catalog' | 'examples') => void;
   onNewDocument: () => void;
@@ -39,6 +41,7 @@ export function TopBar({
   theme,
   savedLabel,
   activeExampleLabel,
+  onGoHome,
   onToggleTheme,
   onOpenLibrary,
   onNewDocument,
@@ -94,17 +97,27 @@ export function TopBar({
     <header className="no-print sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 backdrop-blur-md sm:px-4 dark:border-slate-800 dark:bg-slate-900/95">
       {/* Brand */}
       <div className="flex min-w-0 items-center gap-2.5">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0a3566] text-amber-300 shadow-sm dark:bg-blue-600 dark:text-amber-200">
-          <FileText className="h-4.5 w-4.5" />
-        </div>
+        <button
+          type="button"
+          onClick={onGoHome}
+          title="Volver a la pantalla de inicio"
+          aria-label="Volver a la pantalla de inicio"
+          className="group flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0a3566] text-amber-300 shadow-sm transition hover:bg-[#0d4a8a] dark:bg-blue-600 dark:text-amber-200 dark:hover:bg-blue-500"
+        >
+          <Home className="hidden h-4 w-4 group-hover:block" />
+          <FileText className="h-4.5 w-4.5 group-hover:hidden" />
+        </button>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h1
-              className="truncate text-sm font-bold tracking-tight text-slate-900 sm:text-base dark:text-white"
+            <button
+              type="button"
+              onClick={onGoHome}
+              title="Volver a la pantalla de inicio"
+              className="truncate text-left text-sm font-bold tracking-tight text-slate-900 transition hover:text-[#0a3566] sm:text-base dark:text-white dark:hover:text-blue-400"
               style={{ fontFamily: 'var(--font-serif)' }}
             >
               Generador de Anexos Técnicos
-            </h1>
+            </button>
             <span className="hidden items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 md:inline-flex dark:bg-emerald-950/60 dark:text-emerald-300">
               <Check className="h-3 w-3" />
               {savedLabel}
