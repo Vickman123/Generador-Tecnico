@@ -1,0 +1,238 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-serif: "IBM Plex Serif", Georgia, serif;
+    --unam-blue: #0a3566;
+    --unam-blue-hover: #0d4a8a;
+    --unam-gold: #b88b1e;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: var(--font-sans);
+  }
+}
+
+/* Custom sleek scrollbars */
+.thin-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
+}
+
+/* ---------- Institutional Paper Document Preview ---------- */
+.paper {
+  background: #ffffff;
+  color: #1b1b1b;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.08);
+  border-radius: 6px;
+  padding: 48px 54px;
+  max-width: 840px;
+  margin: 0 auto;
+  font-size: 14.5px;
+  line-height: 1.56;
+  transition: transform 0.15s ease;
+}
+
+.dark .paper {
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+}
+
+@media (max-width: 640px) {
+  .paper {
+    padding: 26px 18px;
+    font-size: 13.8px;
+  }
+}
+
+.paper .doc-title {
+  text-align: center;
+  font-size: 18.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin: 0 0 24px;
+  text-transform: uppercase;
+  line-height: 1.3;
+  color: #111827;
+}
+
+.paper .doc-h2 {
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin: 34px 0 16px;
+  line-height: 1.35;
+  border-top: 2px solid #0a3566;
+  padding-top: 20px;
+  color: #111827;
+}
+
+.paper .doc-h3 {
+  font-size: 14.5px;
+  font-weight: 700;
+  margin: 22px 0 10px;
+  color: #111827;
+}
+
+.paper .doc-title-left {
+  text-align: left;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 20px;
+  color: #111827;
+}
+
+.paper .doc-section {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 22px 0 8px;
+  color: #111827;
+}
+
+.paper .doc-group {
+  font-weight: 700;
+  margin: 16px 0 6px;
+  color: #111827;
+}
+
+.paper .doc-p {
+  text-align: justify;
+  margin: 0 0 13px;
+}
+
+.paper .doc-list {
+  margin: 0 0 14px;
+  padding-left: 22px;
+  list-style-type: disc;
+}
+
+.paper .doc-list li {
+  margin-bottom: 6px;
+  text-align: justify;
+}
+
+.paper .doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 20px;
+  font-size: 13.5px;
+}
+
+.paper .doc-table th,
+.paper .doc-table td {
+  border: 1px solid #64748b;
+  padding: 7px 9px;
+  vertical-align: top;
+  text-align: left;
+}
+
+.paper .doc-table th {
+  background: #e9edf3;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.paper .doc-table td.qty {
+  text-align: center;
+  white-space: nowrap;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.paper .doc-table td.cname {
+  width: 30%;
+  font-weight: 600;
+}
+
+.paper .doc-concept {
+  margin: 20px 0 4px;
+  font-size: 14.5px;
+}
+
+.paper .doc-subtitle {
+  margin: 0 0 6px;
+  font-weight: 700;
+  font-size: 14.5px;
+}
+
+.paper .ph {
+  color: #b45309;
+  background: #fef3c7;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-style: italic;
+}
+
+.paper .doc-empty {
+  color: #94a3b8;
+  font-style: italic;
+  text-align: center;
+  padding: 16px 0;
+}
+
+/* ---------- Print / PDF styles ---------- */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-container {
+    display: block !important;
+    position: static !important;
+    overflow: visible !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .paper {
+    box-shadow: none !important;
+    max-width: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    transform: none !important;
+  }
+
+  .paper .ph {
+    background: transparent !important;
+    color: #6b7280 !important;
+  }
+
+  body[data-doctype="instructivo"] .preview-doc[data-doc="anexo"] {
+    display: none !important;
+  }
+
+  body[data-doctype="anexo"] .preview-doc[data-doc="instructivo"] {
+    display: none !important;
+  }
+}
