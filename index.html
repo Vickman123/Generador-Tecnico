@@ -104,6 +104,37 @@
         color:var(--accent); margin:0 0 12px; font-weight:700;
       }
       @media (prefers-color-scheme: dark){ .card > h2{ color:var(--gold); } }
+      /* ---------- Collapsible cards ---------- */
+      details.card.collapsible{ padding:0; overflow:hidden; }
+      details.card.collapsible > summary{
+        list-style:none; cursor:pointer; user-select:none;
+        display:flex; align-items:center; gap:10px;
+        padding:13px 16px; transition:background .15s ease;
+      }
+      details.card.collapsible > summary::-webkit-details-marker{ display:none; }
+      details.card.collapsible > summary:hover{ background:var(--panel-2); }
+      details.card.collapsible > summary:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+      details.card.collapsible .collapsible-title{
+        font-size:13px; text-transform:uppercase; letter-spacing:.09em;
+        color:var(--accent); font-weight:700;
+      }
+      @media (prefers-color-scheme: dark){ details.card.collapsible .collapsible-title{ color:var(--gold); } }
+      details.card.collapsible .collapsible-meta{
+        font-size:12px; font-weight:600; color:var(--muted);
+        background:var(--panel-2); border:1px solid var(--line);
+        border-radius:999px; padding:2px 9px; white-space:nowrap;
+        overflow:hidden; text-overflow:ellipsis; max-width:52%;
+      }
+      details.card.collapsible .collapsible-chevron{
+        margin-left:auto; flex:none; width:18px; height:18px; color:var(--muted);
+        transition:transform .2s ease;
+      }
+      details.card.collapsible[open] > summary .collapsible-chevron{ transform:rotate(180deg); }
+      details.card.collapsible .collapsible-body{
+        padding:14px 16px 16px; border-top:1px solid var(--line);
+      }
+      .chip.active{ background:var(--accent); border-color:var(--accent); color:#fff; }
+      .chip.active:hover{ color:#fff; border-color:var(--accent-2); }
       .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px 12px; }
       .grid3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px 12px; }
       @media (max-width:520px){ .grid2,.grid3{ grid-template-columns:1fr; } }
@@ -257,7 +288,7 @@
       }
       .plazo-chips button:hover{ border-color:var(--accent); color:var(--accent); }
       .plazo-chips button.active{ background:var(--accent); color:#fff; border-color:var(--accent); }
-      .catalog-grid{ display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:10px; }
+      .catalog-grid{ display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:10px; max-height:320px; overflow-y:auto; padding-right:4px; }
       @media (max-width:520px){ .catalog-grid{ grid-template-columns:1fr; } }
       .catalog-item{
         font:inherit; text-align:left; font-size:13px; font-weight:600; cursor:pointer;
@@ -355,30 +386,42 @@
           <p class="hint" style="margin:10px 0 0">El formato activo es el que se descarga o imprime. <strong>Los conceptos son una sola lista compartida:</strong> todo lo que agregues, edites, reordenes o elimines abajo se refleja al instante en los dos formatos. Los demás datos (antecedentes y descripción del anexo; destinatario, plazo, almacén, correos y fecha límite del instructivo) son independientes por formato.</p>
         </section>
 
-        <section class="card">
-          <h2>Ejemplos de tus anexos</h2>
-          <div class="chips">
-            <button type="button" class="chip" data-example="fmvz">FMVZ · Chromebooks</button>
-            <button type="button" class="chip" data-example="fo">Odontología · iPads</button>
-            <button type="button" class="chip" data-example="im">Matemáticas · Lockers</button>
-            <button type="button" class="chip" data-example="scalefusion">Matemáticas · Scalefusion</button>
-            <button type="button" class="chip" data-example="jamf">Química · Jamf</button>
-            <button type="button" class="chip" data-example="anexo">Enfermería · Anexo técnico</button>
-            <button type="button" class="chip" data-example="dgoyc">DGOyC v5B · Servidores</button>
-            <button type="button" class="chip" data-example="sdi">SDI Cerro del Agua · Servidores</button>
+        <details class="card collapsible" id="panelExamples">
+          <summary>
+            <span class="collapsible-title">Ejemplos de tus anexos</span>
+            <span class="collapsible-meta" id="examplesMeta">8 ejemplos</span>
+            <svg class="collapsible-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5"/></svg>
+          </summary>
+          <div class="collapsible-body">
+            <div class="chips">
+              <button type="button" class="chip active" data-example="fmvz">FMVZ · Chromebooks</button>
+              <button type="button" class="chip" data-example="fo">Odontología · iPads</button>
+              <button type="button" class="chip" data-example="im">Matemáticas · Lockers</button>
+              <button type="button" class="chip" data-example="scalefusion">Matemáticas · Scalefusion</button>
+              <button type="button" class="chip" data-example="jamf">Química · Jamf</button>
+              <button type="button" class="chip" data-example="anexo">Enfermería · Anexo técnico</button>
+              <button type="button" class="chip" data-example="dgoyc">DGOyC v5B · Servidores</button>
+              <button type="button" class="chip" data-example="sdi">SDI Cerro del Agua · Servidores</button>
+            </div>
+            <p class="hint" style="margin:10px 0 0">Cargan los datos generales y el concepto tal como están en los documentos que compartiste. Después puedes editar todo.</p>
           </div>
-          <p class="hint" style="margin:10px 0 0">Cargan los datos generales y el concepto tal como están en los documentos que compartiste. Después puedes editar todo.</p>
-        </section>
+        </details>
 
-        <section class="card">
-          <h2>Catálogo de plantillas</h2>
-          <div class="field">
-            <label for="catalogSearch">Buscar equipamiento (Chromebook, servidor, proyector, licencia…)</label>
-            <input id="catalogSearch" type="text" placeholder="Escribe para filtrar las plantillas" />
+        <details class="card collapsible" id="panelCatalog">
+          <summary>
+            <span class="collapsible-title">Catálogo de plantillas</span>
+            <span class="collapsible-meta" id="catalogMeta">Plantillas</span>
+            <svg class="collapsible-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5"/></svg>
+          </summary>
+          <div class="collapsible-body">
+            <div class="field">
+              <label for="catalogSearch">Buscar equipamiento (Chromebook, servidor, proyector, licencia…)</label>
+              <input id="catalogSearch" type="text" placeholder="Escribe para filtrar las plantillas" />
+            </div>
+            <div class="catalog-grid" id="catalogGrid"></div>
+            <p class="hint" style="margin:10px 0 0">Toca una plantilla para agregarla como concepto nuevo con sus especificaciones. Las marcadas con <span style="color:var(--gold);font-weight:700">⚠</span> tienen inconsistencias conocidas en los documentos fuente: revísalas antes de enviar.</p>
           </div>
-          <div class="catalog-grid" id="catalogGrid"></div>
-          <p class="hint" style="margin:10px 0 0">Toca una plantilla para agregarla como concepto nuevo con sus especificaciones. Las marcadas con <span style="color:var(--gold);font-weight:700">⚠</span> tienen inconsistencias conocidas en los documentos fuente: revísalas antes de enviar.</p>
-        </section>
+        </details>
 
         <section class="card">
           <h2>Datos generales</h2>
@@ -1889,8 +1932,14 @@
 
     document.querySelectorAll("[data-example]").forEach(function(btn){
       btn.addEventListener("click", function(){
+        document.querySelectorAll("[data-example]").forEach(function(b){ b.classList.remove("active"); });
+        btn.classList.add("active");
+        var meta = $("examplesMeta");
+        if (meta) meta.textContent = btn.textContent.trim();
+        var panel = $("panelExamples");
+        if (panel) panel.removeAttribute("open");
         loadData(EXAMPLES[btn.getAttribute("data-example")]);
-        toast("Ejemplo cargado. Ya puedes editarlo.");
+        toast("Ejemplo cargado: " + btn.textContent.trim() + ". Ya puedes editarlo.");
         if (window.innerWidth < 1024) setView("preview");
       });
     });
@@ -1996,6 +2045,9 @@
       clearTimeout(newTimer);
       newArmed = false;
       btn.textContent = "Nuevo documento"; btn.classList.remove("danger", "armed");
+      document.querySelectorAll("[data-example]").forEach(function(b){ b.classList.remove("active"); });
+      var exMeta = $("examplesMeta");
+      if (exMeta) exMeta.textContent = "8 ejemplos";
       loadData(blankData());
       toast("Formulario limpio. Empieza un anexo nuevo.");
     });
@@ -2100,17 +2152,24 @@
       if (!grid) return;
       var q = (filter || "").toLowerCase().trim();
       var html = "";
-      Object.keys(TEMPLATES).forEach(function(k){
+      var keys = Object.keys(TEMPLATES);
+      var shown = 0;
+      keys.forEach(function(k){
         var t = TEMPLATES[k];
         var hay = (t.label + " " + (t.cat || "")).toLowerCase();
         if (q && hay.indexOf(q) === -1) return;
+        shown++;
         html += '<button type="button" class="catalog-item" data-catalog="' + k + '">' +
           esc(t.label) + (t.warn ? ' <span class="warn-dot">⚠</span>' : "") +
           "<small>" + esc(t.cat || "") + " · " + t.rows.length + " características</small></button>";
       });
       grid.innerHTML = html || '<p class="hint">Sin resultados para esa búsqueda.</p>';
+      var cm = $("catalogMeta");
+      if (cm) cm.textContent = q ? (shown + " de " + keys.length) : (keys.length + " plantillas");
     }
     renderCatalog("");
+    var initExMeta = $("examplesMeta");
+    if (initExMeta) initExMeta.textContent = "FMVZ · Chromebooks";
     var cs = $("catalogSearch");
     if (cs) cs.addEventListener("input", function(){ renderCatalog(cs.value); });
     var cg = $("catalogGrid");
