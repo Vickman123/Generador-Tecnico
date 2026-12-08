@@ -13,6 +13,7 @@ import { ToastBanner, type ToastState } from '@/components/ui/ToastBanner';
 import { DEFAULT_GENERAL, EXAMPLES_MAP, GROUPS, TEMPLATES } from '@/data/catalog';
 import { cn } from '@/lib/cn';
 import {
+  buildDocHTML,
   buildExportHTML,
   buildFileBase,
   buildPlainText,
@@ -595,30 +596,46 @@ export function App() {
     [showToast]
   );
 
+  const printDocHtml = useMemo(() => buildDocHTML(state), [state]);
+
   const handlePrint = useCallback(() => {
+    const prevTitle = document.title;
+    document.title = buildFileBase(state);
+    const restore = () => {
+      document.title = prevTitle;
+      window.removeEventListener('afterprint', restore);
+    };
+    window.addEventListener('afterprint', restore);
     window.print();
-  }, []);
+    window.setTimeout(restore, 1500);
+  }, [state]);
 
   if (screen === 'welcome') {
     return (
       <>
-        <WelcomeScreen
-          theme={theme}
-          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-          onCreateDocument={() => setScreen('editor')}
-          onOpenCatalog={() => setWelcomeCatalogOpen(true)}
-        />
-        <CatalogModal
-          open={welcomeCatalogOpen}
-          onClose={() => setWelcomeCatalogOpen(false)}
-          onUseTemplate={handleUseTemplateFromWelcome}
-        />
+        <div className="app-shell">
+          <WelcomeScreen
+            theme={theme}
+            onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+            onCreateDocument={() => setScreen('editor')}
+            onOpenCatalog={() => setWelcomeCatalogOpen(true)}
+          />
+          <CatalogModal
+            open={welcomeCatalogOpen}
+            onClose={() => setWelcomeCatalogOpen(false)}
+            onUseTemplate={handleUseTemplateFromWelcome}
+          />
+        </div>
+        <div id="print-root" aria-hidden="true">
+          <div className="paper" dangerouslySetInnerHTML={{ __html: printDocHtml }} />
+        </div>
       </>
     );
   }
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <>
+      <div className="app-shell flex h-dvh flex-col overflow-hidden bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <TopBar
         docType={state.docType}
         theme={theme}
@@ -769,6 +786,12 @@ export function App() {
       {/* Toast Notification with Undo / Action */}
       <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
     </div>
+
+    {/* Dedicated clean print container (zero flex/overflow clipping, full multi-page pagination) */}
+    <div id="print-root" aria-hidden="true">
+      <div className="paper" dangerouslySetInnerHTML={{ __html: printDocHtml }} />
+    </div>
+    </>
   );
 }
 
